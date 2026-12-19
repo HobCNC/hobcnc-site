@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom signs — HobCNC</title>
+<meta name="claude:search" content="Custom sign designer for HobCNC. Visitors type the words for a wooden sign, pick a font, board size, wood and letter colour, and turn a live 3D preview of the carved board before sending an order request. Aluminum grey and slate page with a wooden sign in a 3D viewer beside the order form. A sign builder or configurator.">
+<meta name="description" content="Design a carved wooden sign: type your words, pick a font, size and wood, see it in 3D, and send the order to HobCNC.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:"Sign Archivo";src:url(fonts/archivo-black.woff) format("woff")}
+  @font-face{font-family:"Sign Slab";src:url(fonts/roboto-slab-bold.woff) format("woff")}
+  @font-face{font-family:"Sign Script";src:url(fonts/pacifico.woff) format("woff")}
+  :root{--alu:#E4E8EA;--alu-2:#D3D9DC;--slate:#1D2B34;--slate-2:#4A5A64;--tin:#B8901C;--tin-soft:#F1E3B3;--field:#F4F6F7}
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  [hidden]{display:none!important}
+  body{background:var(--alu);color:var(--slate);font:1.0625rem/1.55 "Archivo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--tin);outline-offset:3px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+  h1,h2{font-variation-settings:"wdth" 125;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .top{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--alu-2);gap:12px}
+  .logo{font-weight:800;font-size:1.35rem;text-decoration:none;font-variation-settings:"wdth" 125}
+  .logo span{color:var(--tin)}
+  .top nav{display:flex;gap:clamp(14px,2.6vw,30px)}
+  .top nav a{text-decoration:none;font-weight:500;color:var(--slate-2)}
+  .top nav a:hover,.top nav a[aria-current]{color:var(--slate);text-decoration:underline;text-underline-offset:4px}
+  @media (max-width:860px){.top{flex-wrap:wrap}.top nav{width:100%;overflow-x:auto;gap:22px}.top nav a{flex:none;padding:6px 0}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="index.html">Hob<span>CNC</span></a>
+    <nav aria-label="Main">
+      <a href="index.html#projects">Our Projects</a>
+      <a href="index.html#products">Products</a>
+      <a href="sign.html" aria-current="page">Custom Signs</a>
+      <a href="index.html#about">About Us</a>
+      <a href="index.html#contact">Contact Us</a>
+    </nav>
+  </header>
+</div>
+
+<style>
+  .intro{padding:clamp(28px,5vw,56px) 0 24px}
+  .intro h1{font-size:clamp(2rem,4.4vw,3.2rem)}
+  .intro p{margin-top:12px;color:var(--slate-2);max-width:60ch;font-size:1.125rem}
+  .builder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;padding-bottom:80px}
+  .stage{position:sticky;top:16px}
+  .view{position:relative;aspect-ratio:4/3;border-radius:4px;overflow:hidden;background:linear-gradient(#cfd6da,#b9c2c7)}
+  .view canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  .view canvas:active{cursor:grabbing}
+  .view .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--slate-2);font-weight:600;text-align:center;padding:20px}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-size:.98rem;color:var(--slate-2)}
+  .readout b{color:var(--slate);font-weight:700}
+  .warn{margin-top:12px;padding:12px 14px;background:var(--tin-soft);color:#4d3d08;border-radius:3px;font-size:.95rem}
+  .hint{margin-top:8px;font-size:.88rem;color:var(--slate-2)}
+  @media (max-width:900px){.builder{grid-template-columns:1fr}.stage{position:static}}
+</style>
+<main class="wrap">
+  <div class="intro">
+    <h1>Design your sign</h1>
+    <p>Type your words, choose a font, board and wood, and turn the 3D preview to check it. When it looks right, send it to us. We carve every sign in our Montréal shop.</p>
+  </div>
+
+  <div class="builder">
+    <div class="stage">
+      <div class="view" id="view"><div class="msg" id="viewMsg">Loading the 3D preview…</div></div>
+      <p class="hint">Drag to turn the sign. Scroll or pinch to zoom.</p>
+      <div class="readout" id="readout"></div>
+      <div class="warn" id="warn" hidden></div>
+    </div>
+
+<style>
+  form{display:grid;gap:26px}
+  fieldset{border:0;display:grid;gap:12px}
+  legend,.lab{font-weight:700;font-size:1.05rem;margin-bottom:4px;font-variation-settings:"wdth" 112}
+  label{font-weight:600;font-size:.95rem}
+  textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--slate);background:var(--field);border:1.5px solid #AEB8BE;border-radius:2px;padding:11px 13px}
+  textarea:focus,input:focus,select:focus{border-color:var(--slate);outline:3px solid var(--tin-soft);outline-offset:0}
+  #text{min-height:96px;resize:vertical;line-height:1.4}
+  .count{font-size:.85rem;color:var(--slate-2)}
+  .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .chips input{position:absolute;opacity:0;width:1px;height:1px}
+  .chips label{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;min-height:64px;padding:10px 8px;background:var(--field);border:1.5px solid #AEB8BE;border-radius:3px;cursor:pointer;text-align:center;font-weight:600}
+  .chips input:checked+label{border-color:var(--slate);box-shadow:inset 0 0 0 1.5px var(--slate);background:#fff}
+  .chips input:focus-visible+label{outline:3px solid var(--tin);outline-offset:2px}
+  .fontname{font-size:1.25rem;line-height:1.1;font-weight:400}
+  .sw{width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+  .small{font-size:.85rem;color:var(--slate-2);font-weight:500}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .btn{font:inherit;font-weight:700;padding:15px 22px;border:2px solid var(--slate);border-radius:2px;background:var(--slate);color:var(--alu);cursor:pointer;min-height:48px}
+  .btn:hover{background:#2c3e4a}
+  .btn[disabled]{opacity:.6;cursor:progress}
+  .hp{position:absolute;left:-9999px}
+  .err{color:#9b1c1c;font-weight:600;font-size:.95rem}
+  .done{padding:28px;background:#fff;border-radius:4px;border-top:4px solid var(--tin)}
+  .done h2{font-size:1.8rem}
+  .done p{margin-top:10px;color:var(--slate-2)}
+  .done .order{font-size:1.5rem;font-weight:800;color:var(--slate);font-variation-settings:"wdth" 90;font-variant-numeric:tabular-nums}
+</style>
+    <div>
+      <form id="orderForm" name="sign-order" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
+        <input type="hidden" name="form-name" value="sign-order">
+        <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <input type="hidden" name="order_number" id="order_number">
+        <input type="hidden" name="sign_summary" id="sign_summary">
+        <input type="file" name="gcode" hidden>
+        <input type="file" name="preview_image" hidden>
+
+        <fieldset>
+          <legend>Your words</legend>
+          <label for="text" class="small">Up to 3 lines, 30 characters each. Press Enter for a new line.</label>
+          <textarea id="text" name="sign_text" maxlength="100" spellcheck="true">The Martins
+Est. 2026</textarea>
+          <span class="count" id="count"></span>
+        </fieldset>
+
+        <fieldset>
+          <legend>Font</legend>
+          <div class="chips">
+            <input type="radio" name="font" id="f-archivo" value="Bold sans" checked><label for="f-archivo"><span class="fontname" style="font-family:'Sign Archivo'">Aa</span><span class="small">Bold sans</span></label>
+            <input type="radio" name="font" id="f-slab" value="Slab serif"><label for="f-slab"><span class="fontname" style="font-family:'Sign Slab'">Aa</span><span class="small">Slab serif</span></label>
+            <input type="radio" name="font" id="f-script" value="Script"><label for="f-script"><span class="fontname" style="font-family:'Sign Script'">Aa</span><span class="small">Script</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Board size</legend>
+          <select id="size" name="board_size" aria-label="Board size">
+            <option value="12x6">12 × 6 in</option>
+            <option value="18x8" selected>18 × 8 in</option>
+            <option value="24x10">24 × 10 in</option>
+            <option value="36x12">36 × 12 in</option>
+            <option value="custom">Custom size</option>
+          </select>
+          <div class="row" id="customRow" hidden>
+            <div><label for="cw">Width (in)</label><input id="cw" name="custom_width_in" type="number" min="6" max="48" step="0.5" value="20"></div>
+            <div><label for="ch">Height (in)</label><input id="ch" name="custom_height_in" type="number" min="4" max="24" step="0.5" value="8"></div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Wood</legend>
+          <div class="chips" id="woods"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Letter colour</legend>
+          <div class="chips" id="fills"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your details</legend>
+          <div><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
+          <div class="row">
+            <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+            <div><label for="phone">Phone <span class="small">(optional)</span></label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+          </div>
+          <div><label for="notes">Notes <span class="small">(optional)</span></label><textarea id="notes" name="notes" rows="3" placeholder="Hanging hardware, deadline, anything else"></textarea></div>
+        </fieldset>
+
+        <p class="err" id="formErr" role="alert" hidden></p>
+        <button class="btn" id="sendBtn" type="submit">Send order</button>
+        <p class="small">We’ll email you to confirm the price and when your sign will be ready. Nothing is charged now.</p>
+      </form>
+      <div class="done" id="done" hidden tabindex="-1">
+        <h2>Order sent</h2>
+        <p>Your order number</p>
+        <p class="order" id="doneNum"></p>
+        <p id="doneText"></p>
+        <p><a href="sign.html">Design another sign</a></p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<style>
+  footer{border-top:1px solid var(--alu-2);padding:32px 0 48px;color:var(--slate-2);font-size:.95rem}
+</style>
+<footer><div class="wrap">© 2026 HobCNC, Montréal</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/clipper-lib@6.4.2/clipper.js"></script>
+<script src="js/signcam.js"></script>
+<script>
+{
+  const IN = 25.4, THICK = 19; // board thickness in mm (3/4")
+  const FONTS = {
+    'Bold sans': 'fonts/archivo-black.woff',
+    'Slab serif': 'fonts/roboto-slab-bold.woff',
+    'Script': 'fonts/pacifico.woff'
+  };
+  const WOODS = [
+    { name: 'Maple', color: '#E2C594', grain: '#C9A46E' },
+    { name: 'Cherry', color: '#B9693F', grain: '#93492A' },
+    { name: 'Walnut', color: '#6E4B33', grain: '#4C3222' }
+  ];
+  const FILLS = [
+    { name: 'Natural', color: null },
+    { name: 'Black', color: '#1E1E1E' },
+    { name: 'White', color: '#F2F2EE' }
+  ];
+  const $ = id => document.getElementById(id);
+  const fontCache = {};
+  let scene, camera, renderer, controls, signGroup, lastPlan = null, busy = false;
+
+  // ---- chips for wood and fill ----
+  $('woods').innerHTML = WOODS.map((w, i) =>
+    `<input type="radio" name="wood" id="w${i}" value="${w.name}"${i === 0 ? ' checked' : ''}><label for="w${i}"><span class="sw" style="background:${w.color}"></span>${w.name}</label>`).join('');
+  $('fills').innerHTML = FILLS.map((f, i) =>
+    `<input type="radio" name="fill" id="c${i}" value="${f.name}"${i === 0 ? ' checked' : ''}><label for="c${i}"><span class="sw" style="background:${f.color || 'linear-gradient(135deg,#E2C594 50%,#6E4B33 50%)'}"></span>${f.name}</label>`).join('');
+
+  // ---- reading the form ----
+  function lines() {
+    return $('text').value.split('\n').map(s => s.trim().slice(0, 30)).filter(Boolean).slice(0, 3);
+  }
+  function board() {
+    const v = $('size').value;
+    let w, h;
+    if (v === 'custom') {
+      w = Math.min(48, Math.max(6, parseFloat($('cw').value) || 6));
+      h = Math.min(24, Math.max(4, parseFloat($('ch').value) || 4));
+    } else [w, h] = v.split('x').map(Number);
+    return { wIn: w, hIn: h, w: w * IN, h: h * IN };
+  }
+  const pick = n => document.querySelector(`input[name="${n}"]:checked`).value;
+  const fmtIn = mm => (mm / IN).toFixed(1).replace(/\.0$/, '');
+
+  function loadFont(name) {
+    if (!fontCache[name]) fontCache[name] = new Promise((res, rej) => opentype.load(FONTS[name], (e, f) => e ? rej(e) : res(f)));
+    return fontCache[name];
+  }
+
+  // ---- 3D ----
+  function grainTexture(w) {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = w.color; g.fillRect(0, 0, 1024, 256);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 90; i++) {
+      const y0 = rnd() * 256, amp = 2 + rnd() * 6, f = 0.004 + rnd() * 0.01, ph = rnd() * 6;
+      g.strokeStyle = w.grain; g.globalAlpha = 0.12 + rnd() * 0.25; g.lineWidth = 0.6 + rnd() * 2.2;
+      g.beginPath();
+      for (let x = 0; x <= 1024; x += 8) g.lineTo(x, y0 + Math.sin(x * f + ph) * amp);
+      g.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.encoding = THREE.sRGBEncoding;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1 / 300, 1 / 75);
+    return t;
+  }
+  function roundedRect(w, h, r) {
+    const s = new THREE.Shape();
+    s.moveTo(r, 0); s.lineTo(w - r, 0); s.quadraticCurveTo(w, 0, w, r); s.lineTo(w, h - r);
+    s.quadraticCurveTo(w, h, w - r, h); s.lineTo(r, h); s.quadraticCurveTo(0, h, 0, h - r);
+    s.lineTo(0, r); s.quadraticCurveTo(0, 0, r, 0);
+    return s;
+  }
+  const v2 = pts => pts.map(p => new THREE.Vector2(p[0], p[1]));
+
+  function initScene() {
+    const view = $('view');
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    view.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute('aria-label', '3D preview of your sign');
+    renderer.domElement.setAttribute('role', 'img');
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(32, 4 / 3, 10, 10000);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x6d767c, 0.55));
+    const key = new THREE.DirectionalLight(0xfff6e8, 0.7);
+    key.position.set(-500, 700, 450); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, 0.25);
+    rim.position.set(400, -200, 300); scene.add(rim);
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enablePan = false; controls.enableDamping = true;
+    controls.minPolarAngle = 0.35; controls.maxPolarAngle = 2.5;
+    controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
+    const ro = new ResizeObserver(() => {
+      const w = view.clientWidth, h = view.clientHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    });
+    ro.observe(view);
+    (function loop() { controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); })();
+    $('viewMsg').remove();
+  }
+
+  function buildSign(plan, b, woodName, fillName) {
+    if (signGroup) { scene.remove(signGroup); signGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    signGroup = new THREE.Group();
+    const wood = WOODS.find(w => w.name === woodName), fill = FILLS.find(f => f.name === fillName);
+    const tex = grainTexture(wood);
+    const woodMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.72, metalness: 0 });
+    const floorMat = fill.color
+      ? new THREE.MeshStandardMaterial({ color: fill.color, roughness: 0.55 })
+      : new THREE.MeshStandardMaterial({ map: tex, color: 0x8c7a66, roughness: 0.95 });
+    const depth = SignCAM.CAM.depth, r = SignCAM.CAM.cornerR;
+
+    // base: full board up to the pocket floor
+    const base = new THREE.ExtrudeGeometry(roundedRect(b.w, b.h, r), { depth: THICK - depth, bevelEnabled: false, curveSegments: 6 });
+    signGroup.add(new THREE.Mesh(base, woodMat));
+
+    // top layer: board minus the carved letters
+    const top = roundedRect(b.w, b.h, r);
+    if (plan && !plan.empty) plan.cutTree.forEach(s => { if (s.top) top.holes.push(new THREE.Path(v2(s.outer))); });
+    const topGeo = new THREE.ExtrudeGeometry(top, { depth, bevelEnabled: false, curveSegments: 6 });
+    const topMesh = new THREE.Mesh(topGeo, woodMat); topMesh.position.z = THICK - depth;
+    signGroup.add(topMesh);
+
+    if (plan && !plan.empty) {
+      // islands inside letters (the middle of an O) stay at full height
+      plan.cutTree.forEach(s => s.holes.forEach(h => {
+        const shp = new THREE.Shape(v2(h));
+        plan.cutTree.forEach(inner => { /* nested letters inside an island */
+          if (inner !== s && inside(inner.outer[0], h)) shp.holes.push(new THREE.Path(v2(inner.outer)));
+        });
+        const g = new THREE.ExtrudeGeometry(shp, { depth, bevelEnabled: false });
+        const m = new THREE.Mesh(g, woodMat); m.position.z = THICK - depth; signGroup.add(m);
+      }));
+      // coloured floor of the letters
+      plan.cutTree.forEach(s => {
+        const shp = new THREE.Shape(v2(s.outer));
+        s.holes.forEach(h => shp.holes.push(new THREE.Path(v2(h))));
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(shp), floorMat);
+        m.position.z = THICK - depth + 0.05; signGroup.add(m);
+      });
+    }
+    signGroup.position.set(-b.w / 2, -b.h / 2, -THICK / 2);
+    scene.add(signGroup);
+
+    // frame the board
+    const fov = camera.fov * Math.PI / 180;
+    const fitH = b.h / 2 / Math.tan(fov / 2), fitW = b.w / 2 / Math.tan(fov / 2) / camera.aspect;
+    const dist = Math.max(fitH, fitW) * 1.25;
+    camera.position.set(-dist * 0.16, -dist * 0.2, dist * 0.97);
+    camera.near = dist / 50; camera.far = dist * 10; camera.updateProjectionMatrix();
+    controls.target.set(0, 0, 0); controls.minDistance = dist * 0.35; controls.maxDistance = dist * 2.2;
+    controls.update();
+  }
+  function inside(pt, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+    }
+    return c;
+  }
+
+  // ---- update loop ----
+  let timer = null, seq = 0;
+  function schedule() { clearTimeout(timer); timer = setTimeout(update, 220); }
+  async function update() {
+    const my = ++seq;
+    const ls = lines(), b = board(), fontName = pick('font');
+    $('count').textContent = `${ls.length} of 3 lines`;
+    $('customRow').hidden = $('size').value !== 'custom';
+    let font;
+    try { font = await loadFont(fontName); } catch (e) { showWarn('The font didn’t load. Refresh the page to try again.'); return; }
+    if (my !== seq) return;
+    const plan = ls.length ? SignCAM.plan(font, ls, b.w, b.h) : null;
+    lastPlan = plan;
+    buildSign(plan, b, pick('wood'), pick('fill'));
+    const parts = [`<span>Board <b>${b.wIn} × ${b.hIn} in</b></span>`];
+    if (plan && !plan.empty) parts.push(`<span>Letters about <b>${fmtIn(plan.letterHeight)} in</b> tall</span>`, `<span>Carved <b>${SignCAM.CAM.depth} mm</b> deep</span>`);
+    $('readout').innerHTML = parts.join('');
+    if (!ls.length) showWarn('Type some words to see them on the board.');
+    else if (plan.coverage < 0.9) showWarn('Your letters are small for this board, so some fine details won’t carve cleanly. Try fewer words, a bigger board or the bold sans font.');
+    else showWarn('');
+  }
+  function showWarn(t) { $('warn').hidden = !t; $('warn').textContent = t; }
+
+  // ---- sending ----
+  function orderNumber() {
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+    return `HOB-${String(d.getFullYear()).slice(2)}${p(d.getMonth() + 1)}${p(d.getDate())}-${rnd}`;
+  }
+  const isLive = /(^|\.)hobcnc\.com$|\.netlify\.app$/.test(location.hostname);
+
+  $('orderForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    const err = $('formErr'); err.hidden = true;
+    const ls = lines();
+    const problems = [];
+    if (!ls.length) problems.push('Type the words for your sign.');
+    if (!$('name').value.trim()) problems.push('Add your name.');
+    if (!$('email').checkValidity() || !$('email').value.trim()) problems.push('Add an email address we can reply to.');
+    if (problems.length) { err.textContent = problems.join(' '); err.hidden = false; return; }
+
+    busy = true; $('sendBtn').disabled = true; $('sendBtn').textContent = 'Sending…';
+    try {
+      await update();
+      const b = board(), order = orderNumber();
+      const info = { order, lines: ls, font: pick('font'), boardW: b.w, boardH: b.h, wood: pick('wood') };
+      const g = SignCAM.gcode(lastPlan, info);
+      const summary = `${ls.join(' / ')} | ${info.font} | ${b.wIn} x ${b.hIn} in | ${info.wood} | letters ${pick('fill')}`;
+      $('order_number').value = order; $('sign_summary').value = summary;
+      if (!isLive) {
+        throw new Error('preview');
+      }
+      const fd = new FormData($('orderForm'));
+      fd.set('gcode', new File([g], `${order}.nc`, { type: 'text/plain' }));
+      const shot = await new Promise(r => renderer.domElement.toBlob(r, 'image/jpeg', 0.85));
+      if (shot) fd.set('preview_image', new File([shot], `${order}.jpg`, { type: 'image/jpeg' }));
+      const res = await fetch('/', { method: 'POST', body: fd });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      $('orderForm').hidden = true;
+      $('doneNum').textContent = order;
+      $('doneText').textContent = `We’ve got it. We’ll email you at ${$('email').value.trim()} to confirm the price and timing. Keep your order number in case you need to reach us.`;
+      $('done').hidden = false; $('done').focus();
+      $('orderForm').reset();
+    } catch (ex) {
+      err.textContent = ex.message === 'preview'
+        ? 'This is a preview, so the order wasn’t sent. On hobcnc.com this button sends it.'
+        : 'The order didn’t go through. Check your connection and press Send order again.';
+      err.hidden = false;
+    } finally {
+      busy = false; $('sendBtn').disabled = false; $('sendBtn').textContent = 'Send order';
+    }
+  });
+
+  $('orderForm').addEventListener('input', e => { if (!['name', 'email', 'phone', 'notes'].includes(e.target.id)) schedule(); });
+  $('orderForm').addEventListener('change', e => { if (!['name', 'email', 'phone', 'notes'].includes(e.target.id)) schedule(); });
+
+  try { initScene(); update(); }
+  catch (e) { $('viewMsg').textContent = 'The 3D preview couldn’t start in this browser. You can still send your order.'; update(); }
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
